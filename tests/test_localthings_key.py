@@ -18,7 +18,7 @@ from pathlib import Path
 import fake_backups as fake
 
 SCRIPT = Path(__file__).resolve().parents[1] / "localthings_key.py"
-WASHER, FRIDGE, OWNER, STRANGER = (str(uuid.uuid4()) for _ in range(4))
+WASHER, FRIDGE, OWNER = (str(uuid.uuid4()) for _ in range(3))
 KEY, OLDER_KEY = os.urandom(16), os.urandom(16)
 PASSWORD = "correct horse"
 TODAY, LAST_YEAR = datetime(2026, 12, 25, 15, 41), datetime(2025, 3, 2, 12, 0)
@@ -117,7 +117,7 @@ class LocalThingsKey(unittest.TestCase):
         terminal.wait_for("finish: ")
         self.assertEqual(clipboard(), KEY.hex())
         terminal.type("2")
-        terminal.wait_for("Copied the identity.")
+        terminal.wait_for("Copied the backup's identity.")
         self.assertEqual(clipboard(), OWNER)
         terminal.type("1")
         terminal.wait_for("Copied the key.")
@@ -138,14 +138,6 @@ class LocalThingsKey(unittest.TestCase):
         self.assertEqual(clipboard(), KEY.hex())
         self.finish(terminal)
 
-    def test_says_whether_the_owner_matches(self):
-        self.backup("iPhone", credentials=fake.store(OWNER, [fake.key(WASHER, KEY)]))
-        for filled_in, answer in ((OWNER, "filled in: yes"), (STRANGER, "filled in: NO")):
-            terminal = self.find("--owner", filled_in)
-            terminal.wait_for(answer)
-            terminal.wait_for("finish: ")
-            self.finish(terminal)
-
     def test_offers_every_key_the_appliance_has(self):
         records = [fake.key(uuid.UUID(WASHER).bytes, OLDER_KEY), fake.key(WASHER, KEY), fake.key(WASHER, b"unusable")]
         self.backup("iPhone", credentials=fake.store(OWNER, records))
@@ -159,11 +151,14 @@ class LocalThingsKey(unittest.TestCase):
         self.finish(terminal)
 
     def test_leaves_out_the_identity_when_the_backup_has_none(self):
-        self.backup("iPhone", credentials=fake.store(None, [fake.key(WASHER, KEY)]))
-        terminal = self.find()
-        terminal.wait_for("finish: ")
-        self.assertNotIn("copy the identity", terminal.output)
-        self.finish(terminal)
+        for day, unset in enumerate((None, "", str(uuid.UUID(int=0)), bytes(16)), 1):
+            with self.subTest(unset):
+                credentials = fake.store(unset, [fake.key(WASHER, KEY)])
+                self.backup(f"iPhone {day}", datetime(2026, 12, day), credentials=credentials)
+                terminal = self.find()
+                terminal.wait_for("finish: ")
+                self.assertNotIn("identity", terminal.output)
+                self.finish(terminal)
 
     def test_says_when_there_is_no_key(self):
         self.backup("Empty iPad", password=PASSWORD)

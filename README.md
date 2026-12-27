@@ -38,8 +38,9 @@ You need this if adding the appliance to LocalThings brings up **"This appliance
    - If macOS offers to install the command line developer tools, accept, then run the second line again.
    - If macOS blocks the backup, the script opens the **Full Disk Access** settings. Switch on Terminal, let it reopen,
      then run the second line again.
-5. **Paste into Key** in Home Assistant, leave **Identity** as it is, and submit. If Identity is empty, the script can
-   copy that too. Then press Return in Terminal to clear the clipboard.
+5. **Paste into Key** in Home Assistant, leave **Identity** as LocalThings filled it in, and submit. If Identity is
+   empty, type **2** in the script to copy the backup's. Once the appliance is added, press Return in Terminal to clear
+   the clipboard.
 6. **Tidy up.** Switch Full Disk Access off for Terminal again and delete `localthings_key.py`. Keep the appliance in
    SmartThings: if it registers again, its key changes. For
    [one washer](https://github.com/mbillow/localthings/issues/784#issuecomment-6728280949), blocking its internet access
@@ -61,7 +62,7 @@ yourself. The assistant shouldn't ask for the password or the key.
 | --- | --- |
 | **For this appliance: 0** | Check the Device ID. Then try the iPhone that first added the appliance. If that phone is gone, what's left is to remove the appliance from SmartThings and add it again. That can lose routines and history, and doesn't always produce a key, so read LocalThings' [credential page](https://github.com/mbillow/localthings/blob/main/docs/credential-acquisition.md) before you decide. |
 | **No credential store in this backup** | SmartThings isn't set up on that phone. Try the phone that added the appliance. |
-| LocalThings: **The appliance refused the pre-shared key** | First, check the IP address in your router. Another of your Samsung appliances can answer at a wrong address, and the form still looks right. Then copy **Identity** from the form and run the script again with `--owner IDENTITY` after the Device ID. **NO** means that the key is probably out of date because the appliance was added again later. Back up the phone that added it last. |
+| LocalThings: **The appliance refused the pre-shared key** | First, check the IP address in your router. Another of your Samsung appliances can answer at a wrong address, and the form still looks right. If the address is right, try the backup's identity once: type **2** in the script and paste it over **Identity**, then type **1** and paste the key again. The two can differ even when the key is good. If that's refused too, the appliance was probably added again later, which changes its key. Back up the phone that added it last. |
 | LocalThings: **Appliance stopped answering** | Some appliances do this for a few minutes after several tries. Wait, or cut its power for a minute at the plug or breaker, then try once. |
 | The **Full Disk Access** message keeps coming back | Switch on the app you run the script in (Terminal, iTerm, VS Code), then quit and reopen it. |
 | You forgot the backup password | Apple explains [how to reset it](https://support.apple.com/en-us/108313). That resets some iPhone settings too, and doesn't unlock older backups. |

@@ -29,8 +29,8 @@ Read these before you start:
    on LocalThings' page and let them decide.
 5. **Don't change the appliance's security.** No ownership transfer, no writes to `/oic/sec`, no guessed keys, and no
    keys that belong to another appliance.
-6. **Don't retry a refused key.** Several tries in a row can make an appliance stop answering for minutes. Find the cause
-   first.
+6. **Don't keep trying a refused key.** Several tries in a row can make an appliance stop answering for minutes. Find
+   the cause first.
 7. **Post nothing publicly until the owner has approved the exact text.** Leave out Device IDs and other UUIDs, serial
    numbers, and IP and MAC addresses.
 
@@ -59,8 +59,8 @@ Read these before you start:
 6. **Give the owner the commands from README, step 4**, with the Device ID filled in. If you can read their files, have
    them download the script first, and read that copy before they run it.
 7. **Read the output together.** It's safe to paste into the chat. If it finds nothing, or LocalThings refuses the key,
-   work through "If it doesn't work" in the README, one change at a time. The owner adds `--owner` and the Identity
-   themselves; you only need the yes or no.
+   work through "If it doesn't work" in the README, one change at a time. If the backup's identity isn't the one that
+   LocalThings filled in, the key can still be good, so that alone is no reason to add the appliance again.
 8. **Check the result.** Compare a few readings in Home Assistant with the appliance's own display. Ask before trying a
    control, and pick one that can't start a cycle, heat anything or open anything.
 9. **Help the owner finish** (README, steps 5 and 6). If they made an unencrypted backup, remind them to delete it and
@@ -71,8 +71,8 @@ Read these before you start:
 - **It worked, and the model isn't on LocalThings' credential page yet:** offer to draft a short pull request with the
   model, the iOS and LocalThings versions, and what was and wasn't tested. Follow their
   [CONTRIBUTING.md](https://github.com/mbillow/localthings/blob/main/CONTRIBUTING.md).
-- **The address is right, the owner matches, and the key is still refused:** stop there. Offer to draft a LocalThings
-  issue with the model, the versions and the exact error, and say that the owner matches.
+- **The address is right, and the key is refused with both identities:** stop there. Offer to draft a LocalThings issue
+  with the model, the versions and the exact errors, and say whether the two identities are the same.
 
 ## If you're changing this repository instead
 

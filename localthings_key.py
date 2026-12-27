@@ -38,7 +38,6 @@ STOPS = (signal.SIGINT, signal.SIGHUP)  # Control-C, and closing the window
 def arguments():
     parser = argparse.ArgumentParser(description="Copy an appliance's LocalThings key from an iPhone backup.")
     parser.add_argument("device", type=uuid.UUID, help="the appliance's Device ID, from my.smartthings.com/advanced")
-    parser.add_argument("--owner", type=uuid.UUID, help="the Identity LocalThings filled in, to see if it matches")
     parser.add_argument("--backups", type=Path, default=Path(BACKUPS),
                         help="the folder with the backups, if not the usual one")
     return parser.parse_args()
@@ -93,9 +92,10 @@ def read_store(folder):
 
 
 def as_id(value):
-    """An id from the store, which can hold it as text or as 16 bytes."""
+    """An id from the store, which can hold it as text or as 16 bytes, or None. All zeros means that it isn't set."""
     try:
-        return uuid.UUID(bytes=value) if isinstance(value, bytes) else uuid.UUID(value)
+        found = uuid.UUID(bytes=value) if isinstance(value, bytes) else uuid.UUID(value)
+        return found if found.int else None
     except (ValueError, TypeError, AttributeError):
         return None
 
@@ -109,23 +109,19 @@ def as_key(data):
         return None
 
 
-def find_keys(store, options):
+def find_keys(store, device):
     """The appliance's keys, newest first, and the owner's id. Prints counts, never a key or an id."""
     import cbor2
 
     cred = cbor2.loads(store).get("cred") or {}
     cred = cbor2.loads(cred) if isinstance(cred, bytes) else cred
-    owner = as_id(cred.get("rowneruuid"))
     records = [r for r in cred.get("creds") or [] if r.get("credtype") == 1]  # 1 is a key, 8 is a certificate
-    mine = [r for r in records if as_id(r.get("subjectuuid")) == options.device]
+    mine = [r for r in records if as_id(r.get("subjectuuid")) == device]
     found = [as_key((r.get("privatedata") or {}).get("data")) for r in mine]
     print(f"  Device keys in this backup: {len(records)}. For this appliance: {len(found)}.")
     if None in found:
         print("  A key for this appliance is in a form this script can't read.")
-    if found and options.owner:
-        print("  Same owner as the Identity LocalThings filled in: "
-              + ("yes" if owner == options.owner else "NO, so this key is probably out of date"))
-    return [key for key in reversed(found) if key], owner
+    return [key for key in reversed(found) if key], as_id(cred.get("rowneruuid"))
 
 
 def copy(text):
@@ -134,12 +130,13 @@ def copy(text):
 
 def hand_over(keys, owner):
     """Copy the key, then anything else you pick, and clear the clipboard at the end."""
-    choices = [("the key", keys[0].hex())] + ([("the identity", str(owner))] if owner else [])
+    choices = [("the key", keys[0].hex())] + ([("the backup's identity", str(owner))] if owner else [])
     choices += [("an older key", key.hex()) for key in keys[1:]]
     copy(choices[0][1])
     print('\nThe key is on the clipboard. Paste it into "Key" in Home Assistant before you copy anything else.\n')
     for number, (what, _) in enumerate(choices, 1):
-        print(f"  {number}  copy {what}" + (", if LocalThings left it empty" if what == "the identity" else ""))
+        when = ", if Identity is empty or the key is refused" if "identity" in what else ""
+        print(f"  {number}  copy {what}{when}")
     try:
         while True:
             answer = input("\nA number, or Return to clear the clipboard and finish: ").strip()
@@ -182,7 +179,7 @@ def main(options):
             print("  The SmartThings app has no credential store in this backup.")
             continue
         if store:
-            keys, owner = find_keys(store, options)
+            keys, owner = find_keys(store, options.device)
             if keys:
                 return hand_over(keys, owner)
     sys.exit(f"\nNo key found for this appliance. What to try next: {HELP}")
