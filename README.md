@@ -78,13 +78,15 @@ yourself. The assistant shouldn't ask for the password or the key.
 
 ## What's been tested
 
-The first version of this script got the key for a `WD53DBA900HZA1` washer-dryer in December 2026, from an encrypted
-backup of an iPhone (iOS 27.3) on a Mac (macOS 27.4). The washer had been set up on the owner's previous iPhone. The new
-one was restored from iCloud, and the washer wasn't added again. LocalThings accepted the key, and the readings and the
-power switch work.
+In December 2026 this script found the key for a `WD53DBA900HZA1` washer-dryer in an encrypted backup of an iPhone (iOS
+27.3), on a Mac (macOS 27.4). LocalThings accepted the key, and the readings and the power switch work.
 
-This version does the same for any appliance. Its [tests](tests) run on a Mac with made-up backups. If you use it, please
-[say whether it worked](https://github.com/brad628/localthings-iphone-key/issues), without any keys or IDs.
+The washer had been set up on the owner's previous iPhone. The new one was restored from iCloud, and the owner is fairly
+sure that the washer was never added again. The identity in that backup wasn't the one that LocalThings filled in, and
+the key worked with the filled-in one.
+
+For other appliances there are only the [tests](tests), which run on a Mac with made-up backups. If you use the script,
+please [say whether it worked](https://github.com/brad628/localthings-iphone-key/issues), without any keys or IDs.
 
 ## Credits
 
